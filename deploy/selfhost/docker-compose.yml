@@ -143,6 +143,7 @@ services:
       traefik.http.routers.lidiya-api-http.middlewares: lidiya-https
       traefik.http.routers.lidiya-api-http.service: lidiya-api
       traefik.http.middlewares.lidiya-https.redirectscheme.scheme: https
+      traefik.http.middlewares.lidiya-https.redirectscheme.permanent: "true"
     networks: [internal, coolify]
 
   web:

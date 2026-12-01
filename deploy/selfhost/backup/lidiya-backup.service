@@ -1,0 +1,8 @@
+[Unit]
+Description=Lidiya database nightly dump
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/lidiya/backup/lidiya-backup.sh
