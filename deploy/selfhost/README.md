@@ -47,7 +47,8 @@ It writes `pg_dump -Fc` files of the whole database (including `auth`) to
 copy them off the server if the host itself must be survivable.
 
 To restore into a fresh stack, start the stack and let `auth` finish its
-migrations, then:
+migrations, then run the command below. It is untested: rehearse it on a
+scratch container before relying on it.
 
 ```bash
 docker exec -i lidiya-db pg_restore -U supabase_admin -d postgres --clean --if-exists < lidiya-<stamp>.dump
