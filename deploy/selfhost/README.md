@@ -53,6 +53,24 @@ migrations, then:
 docker exec -i lidiya-db pg_restore -U supabase_admin -d postgres --clean --if-exists < lidiya-<stamp>.dump
 ```
 
+## Moving the data from Supabase Cloud
+
+`migrate/migrate-from-cloud.sh --wipe-self-hosted` rebuilds the self-hosted
+database from scratch, then copies Cloud's `public` schema (schema + data) and
+`auth.users`/`auth.identities` (bcrypt hashes, so passwords keep working). It
+finishes by comparing row counts per table. It needs the Cloud DB password in
+`~/.config/lidiya/cloud-db.env` (`CLOUD_DB_PASSWORD=...`, 0600). It connects
+through the session pooler `aws-1-eu-north-1`, because the direct DB host is
+IPv6-only. Dumps are kept on the server under `/root/lidiya-migration/<stamp>`.
+
+It wipes the self-hosted DB, so it is only for rehearsals and for the final
+copy right before switching users over. Never run it after the cutover.
+
+Cloud runs Postgres 17 and this stack runs 15. The script strips the two
+pg_dump 17 lines that 15 does not understand (`\restrict`,
+`SET transaction_timeout`). The only remaining restore message is the
+harmless `schema "public" already exists`.
+
 ## Gotchas met while setting this up
 
 - `db/roles.sql` must only touch roles that exist. One failing statement
