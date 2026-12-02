@@ -137,6 +137,10 @@ services:
       traefik.http.routers.lidiya-api.tls: "true"
       traefik.http.routers.lidiya-api.tls.certresolver: letsencrypt
       traefik.http.routers.lidiya-api.service: lidiya-api
+      # Kong/PostgREST send JSON uncompressed; the full work_days list is
+      # ~300 KB, which kept the app on skeletons for 10+ s on mobile.
+      traefik.http.routers.lidiya-api.middlewares: lidiya-compress
+      traefik.http.middlewares.lidiya-compress.compress: "true"
       traefik.http.services.lidiya-api.loadbalancer.server.port: "8000"
       traefik.http.routers.lidiya-api-http.rule: Host(`${API_HOST}`)
       traefik.http.routers.lidiya-api-http.entrypoints: http

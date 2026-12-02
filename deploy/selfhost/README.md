@@ -83,3 +83,6 @@ harmless `schema "public" already exists`.
 - Kong 3.x cannot write to `/home/kong`, so the rendered config goes to
   `/tmp/kong.yml`. Keep `kong.yml` free of double quotes: the entrypoint
   expands it inside `echo "..."`.
+- Kong and PostgREST do not compress responses. The full `work_days` list is
+  about 300 KB, so the API router goes through Traefik's `compress` middleware.
+  br and zstd work; Traefik 3.1 leaves gzip-only clients uncompressed.
