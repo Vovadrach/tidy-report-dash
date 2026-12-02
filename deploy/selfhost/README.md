@@ -65,7 +65,9 @@ through the session pooler `aws-1-eu-north-1`, because the direct DB host is
 IPv6-only. Dumps are kept on the server under `/root/lidiya-migration/<stamp>`.
 
 It wipes the self-hosted DB, so it is only for rehearsals and for the final
-copy right before switching users over. Never run it after the cutover.
+copy right before switching users over. The cutover was done on 2026-12-02:
+`/opt/lidiya/.cutover-done` now makes the script refuse to run (exit 3), and the
+Cloud password file was deleted.
 
 Cloud runs Postgres 17 and this stack runs 15. The script strips the two
 pg_dump 17 lines that 15 does not understand (`\restrict`,

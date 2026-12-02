@@ -4,6 +4,11 @@
 # public schema (schema + data) and auth.users/auth.identities into it.
 # DESTROYS the self-hosted database: only for the initial move and rehearsals.
 set -euo pipefail
+# After the cutover the self-hosted DB is the only live copy: refuse to wipe it.
+if [ -e /opt/lidiya/.cutover-done ]; then
+  echo "cutover already done ($(cat /opt/lidiya/.cutover-done)); refusing to wipe the live database" >&2
+  exit 3
+fi
 read -r PGPASSWORD; export PGPASSWORD
 CLOUD="host=aws-1-eu-north-1.pooler.supabase.com port=5432 dbname=postgres user=postgres.mtvhfmvlfgespkiorxvg sslmode=require"
 PGCLIENT=postgres:17-alpine          # Cloud runs Postgres 17
