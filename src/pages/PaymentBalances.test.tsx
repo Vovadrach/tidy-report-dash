@@ -7,15 +7,19 @@ import type { WorkDay } from '@/domain/types';
 import ClientReports from './ClientReports';
 import ReportsStatus from './ReportsStatus';
 
-const data = vi.hoisted(() => ({ days: [] as WorkDay[], worker: 'all', markAllPaid: vi.fn() }));
+const data = vi.hoisted(() => ({ days: [] as WorkDay[], worker: 'all', markAllPaid: vi.fn(), setWorker: vi.fn() }));
 vi.mock('@/data/queries', () => ({
   useWorkDays: () => ({ data: data.days }),
+  useWorkers: () => ({ data: [
+    { id: 'w1', name: 'Лідія', color: '#3366ff', isPrimary: true },
+    { id: 'w2', name: 'Олена', color: '#ff6633', isPrimary: false },
+  ] }),
   useClients: () => ({ data: [{ id: 'c1', name: 'Barbara Rina di Natale', hourlyRate: 15 }] }),
   useSetPayment: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useAddPayment: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useMarkAllPaid: () => ({ mutateAsync: data.markAllPaid, isPending: false }),
 }));
-vi.mock('@/contexts/WorkerContext', () => ({ useWorkerFilter: () => ({ selectedWorkerId: data.worker }) }));
+vi.mock('@/contexts/WorkerContext', () => ({ useWorkerFilter: () => ({ selectedWorkerId: data.worker, setSelectedWorkerId: data.setWorker }) }));
 vi.mock('@/components/BottomNavigation', () => ({ BottomNavigation: () => null }));
 vi.mock('@number-flow/react', () => ({
   default: ({ value, 'aria-label': label }: { value: number; 'aria-label': string }) => <span aria-label={label}>{value}</span>,
@@ -43,6 +47,7 @@ beforeEach(() => {
   data.days = photographedDays();
   data.worker = 'all';
   data.markAllPaid.mockReset().mockResolvedValue(undefined);
+  data.setWorker.mockReset();
 });
 afterEach(cleanup);
 
@@ -87,5 +92,20 @@ describe('узгоджені борги та години на обох екра
     open('/reports-status');
     expect(screen.getByText('за 1 год роботи')).toBeTruthy();
     expect(screen.getAllByLabelText('9')).toHaveLength(2);
+  });
+
+  it('каже, що діє фільтр працівниці, і знімає його одним тапом', () => {
+    data.worker = 'w2'; // Усі борги — на іншій працівниці: без підказки це виглядало б як «все оплачено».
+    data.days.push(day({ assignments: [{ id: 'a1', workerId: 'w1', workerName: 'Лідія', workerColor: '#3366ff', hours: 2, amount: 30 }] }));
+    open('/reports-status');
+    expect(screen.getByText('Немає боргів')).toBeTruthy();
+    expect(screen.getByText('Лише борги за роботу: Олена')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Показати всіх' }));
+    expect(data.setWorker).toHaveBeenCalledWith('all');
+  });
+
+  it('без фільтра підказки немає', () => {
+    open('/reports-status');
+    expect(screen.queryByText(/Лише борги за роботу/)).toBeNull();
   });
 });

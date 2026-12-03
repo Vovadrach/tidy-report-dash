@@ -3,14 +3,14 @@ import { ChevronRight, HandCoins, PartyPopper } from 'lucide-react';
 import { MoneyNumber } from '@/ui/MoneyNumber';
 import { useI18n } from '@/i18n';
 import { useWorkerFilter } from '@/contexts/WorkerContext';
-import { useWorkDays } from '@/data/queries';
+import { useWorkDays, useWorkers } from '@/data/queries';
 import { debtors as findDebtors } from '@/domain/stats';
 import { decimalToHours } from '@/domain/time';
 import { StaleDataNotice } from '@/ui/QueryError';
 import { useGo } from '@/ui/nav';
 import { Column, EmptyState, IconFrame, LargeTitle, Screen, SectionLabel } from '@/ui/Screen';
 import { Button } from '@/ui/Button';
-import { ClientAvatar } from '@/ui/Avatar';
+import { ClientAvatar, WorkerDot } from '@/ui/Avatar';
 import { stagger } from '@/ui/motion';
 import { BottomNavigation } from '@/components/BottomNavigation';
 
@@ -20,9 +20,12 @@ import { BottomNavigation } from '@/components/BottomNavigation';
  */
 export default function ReportsStatus() {
   const go = useGo();
-  const { selectedWorkerId } = useWorkerFilter();
+  const { selectedWorkerId, setSelectedWorkerId } = useWorkerFilter();
   const { t } = useI18n();
   const query = useWorkDays();
+  // The Home worker chips also filter this screen; say so, or "all paid" looks like lost data.
+  const workers = useWorkers();
+  const filteredWorker = selectedWorkerId === 'all' ? undefined : workers.data?.find(w => w.id === selectedWorkerId);
   const loading = query.isLoading;
   const error = query.isError && !query.data ? t('waiting.loadError') : null;
   const loadData = () => { void query.refetch(); };
@@ -34,6 +37,15 @@ export default function ReportsStatus() {
       <Column className="space-y-5 pb-[calc(9rem+env(safe-area-inset-bottom))]">
         <LargeTitle title={t('waiting.title')} />
         {query.isError && query.data && <StaleDataNotice onRetry={loadData} />}
+        {filteredWorker && (
+          <div role="status" className="flex items-center gap-3 rounded-[16px] bg-accent-tint px-4 py-3 text-footnote font-medium text-accent-ink">
+            <WorkerDot color={filteredWorker.color} className="h-2.5 w-2.5 shrink-0" />
+            <span className="flex-1">{t('waiting.onlyWorker', { name: filteredWorker.name })}</span>
+            <button type="button" className="press shrink-0 font-semibold underline-offset-2 hover:underline" onClick={() => setSelectedWorkerId('all')}>
+              {t('waiting.showAll')}
+            </button>
+          </div>
+        )}
         {loading ? (
           <>
             <div className="skeleton h-36 rounded-[20px]" />

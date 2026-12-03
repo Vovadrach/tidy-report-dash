@@ -64,6 +64,8 @@ const uk: Entry = {
   "waiting.noDebts": "Немає боргів",
   "waiting.tryAgain": "Спробувати знову",
   "waiting.loadError": "Не вдалося завантажити",
+  "waiting.onlyWorker": "Лише борги за роботу: {name}",
+  "waiting.showAll": "Показати всіх",
   // клієнт-звіти
   "client.debt": "Борг",
   "client.markAllPaid": "Оплачено всі ({n})",
@@ -258,6 +260,8 @@ const it: Entry = {
   "waiting.noDebts": "Nessun debito",
   "waiting.tryAgain": "Riprova",
   "waiting.loadError": "Caricamento non riuscito",
+  "waiting.onlyWorker": "Solo i debiti per il lavoro di: {name}",
+  "waiting.showAll": "Mostra tutti",
   "client.debt": "Debito",
   "client.markAllPaid": "Paga tutto ({n})",
   "client.allPaid": "Tutto pagato",
